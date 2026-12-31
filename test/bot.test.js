@@ -12,7 +12,7 @@ before(async () => {
   mf = new Miniflare({ modules: true, script: 'export default {}', d1Databases: ['DB'] });
   const DB = await mf.getD1Database('DB');
   await DB.exec(readFileSync('schema.sql', 'utf8').replace(/--.*$/gm, '').replace(/\s+/g, ' '));
-  env = { DB, BOT_TOKEN: 'x', WEBHOOK_SECRET: 's', OWNER_ID: String(OWNER), STICKER_IDS: '["STATIC","ANIM"]' };
+  env = { DB, BOT_TOKEN: 'x', WEBHOOK_SECRET: 's', OWNER_ID: String(OWNER), STICKER_IDS: '["ANIM","STATIC"]' };
   globalThis.fetch = async (url, options) => {
     if (!String(url).startsWith('https://api.telegram.org/')) return realFetch(url, options);
     const method = url.split('/').pop();
@@ -91,8 +91,10 @@ test('owner is pinged hourly to 9:30pm, others once', async () => {
 });
 
 test('stickers alternate, and an old button does not count for today', async () => {
-  at('2027-01-01T22:30');
+  at('2026-12-31T22:30');
   await write(OWNER, '/start');
+  at('2027-01-01T09:00'); await cron();
+  sent = [];
   at('2027-01-02T09:00'); await cron();
   const yesterday = now();
   at('2027-01-03T09:00'); await cron();
@@ -101,6 +103,21 @@ test('stickers alternate, and an old button does not count for today', async () 
   sent = [];
   await tap(OWNER, yesterday);
   assert.deepEqual(texts(OWNER), []);
+});
+
+test('the first sticker is always the first in the list, whichever day someone joins', async () => {
+  for (const [id, day] of [[2, '01'], [3, '02']]) {
+    at(`2027-01-${day}T14:00`);
+    await write(id, '/start');
+    assert.equal(sent.find((s) => s.to === id && s.method === 'sendSticker').text, 'ANIM');
+  }
+  // A failed send must not make someone look new again.
+  at('2027-01-03T09:00'); broken = true; await cron();
+  broken = false; sent = [];
+  at('2027-01-03T09:01'); await cron();
+  const day3 = sent.find((s) => s.to === 2 && s.method === 'sendSticker').text;
+  at('2027-01-04T09:00'); sent = []; await cron();
+  assert.notEqual(sent.find((s) => s.to === 2 && s.method === 'sendSticker').text, day3);
 });
 
 test('two runs at once send one reminder', async () => {

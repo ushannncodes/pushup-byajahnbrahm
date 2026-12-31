@@ -142,7 +142,9 @@ async function sendDue(env, person, t) {
     if (first) {
       const stickers = JSON.parse(env.STICKER_IDS || '[]');
       if (stickers.length) {
-        await telegram(env, 'sendSticker', { chat_id: person.id, sticker: stickers[t.dayNumber % stickers.length] });
+        // Someone's first ever sticker is always the first in the list. After that, they alternate by day.
+        const pick = person.sent_day ? t.dayNumber % stickers.length : 0;
+        await telegram(env, 'sendSticker', { chat_id: person.id, sticker: stickers[pick] });
       }
       await say(env, person.id, `${LINES[t.dayNumber % LINES.length]}\n\n${CONDITION}`, true);
     } else {
@@ -151,7 +153,7 @@ async function sendDue(env, person, t) {
   } catch (e) {
     // Undo the claim, so the next run tries again.
     await env.DB.prepare('UPDATE people SET sent_day = ?, pings = ? WHERE id = ?')
-      .bind(first ? '' : person.sent_day, person.pings, person.id).run();
+      .bind(person.sent_day, person.pings, person.id).run();
     throw e;
   }
 }

@@ -8,7 +8,8 @@ crons = ["* 1-13 * * *"]
 
 [vars]
 # From the old Apps Script project, under Script Properties.
-STICKER_IDS = '["CAACAgUAAxkBAAMKazXm26VHhLBhb5bHYVe16LFI8tUAArojAAITiKlV0IW-AhiwIVk9BA","CAACAgUAAxkBAAMLazXm3VwN0ARkavasics4VcTdHKMAAsghAALLo7BVlGYaimFEXP09BA"]'
+# The moving sticker goes first: it is the first one everyone gets.
+STICKER_IDS = '["CAACAgUAAxkBAAMLazXm3VwN0ARkavasics4VcTdHKMAAsghAALLo7BVlGYaimFEXP09BA","CAACAgUAAxkBAAMKazXm26VHhLBhb5bHYVe16LFI8tUAArojAAITiKlV0IW-AhiwIVk9BA"]'
 
 [[d1_databases]]
 binding = "DB"
