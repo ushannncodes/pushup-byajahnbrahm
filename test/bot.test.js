@@ -57,6 +57,18 @@ test('start gives a welcome, sticker and button at once, and one tap counts once
   assert.deepEqual(texts(2), ['Counted. See you tomorrow at 09:00.']);
 });
 
+test('help explains the bot to anyone, without counting as done', async () => {
+  at('2027-01-01T14:00');
+  await write(3, '/help');
+  assert.match(texts(3)[0], /^Every day at 09:00/);
+  await write(2, '/start');
+  sent = [];
+  await write(2, '/help');
+  assert.equal(texts(2).length, 1);
+  await tap(2);
+  assert.equal(texts(2)[1], 'Counted. See you tomorrow at 09:00.');
+});
+
 test('joining at night waits for the morning', async () => {
   at('2027-01-01T22:30');
   await write(2, '/start');

@@ -23,6 +23,12 @@ const WELCOME = `Welcome to the smile gym! Every day at ${REMIND_AT} Singapore t
 
 Why smile push-ups? Ajahn Brahm explains here, from 1:29: https://www.youtube.com/watch?v=7pzD6thDYsA&t=89s`;
 
+const HELP = `Every day at ${REMIND_AT} Singapore time, I ask you for 3 smile push-ups. Tap the button when you are done, or send me any message.
+
+/start to join
+/stop to leave
+/help to see this again`;
+
 const LINES = [
   'Gym time. Two fingers, corners of mouth, lift. x3',
   'Leg day is cancelled. Face day is not.',
@@ -73,6 +79,7 @@ async function handleUpdate(env, update) {
   await guard(env, id, async () => {
     if (/^\/start\b/.test(text)) return join(env, id);
     if (/^\/stop\b/.test(text)) return leave(env, id);
+    if (/^\/help\b/.test(text)) return say(env, id, HELP);
 
     // One statement, so a double tap can only count once.
     const t = clock();
