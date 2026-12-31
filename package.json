@@ -1,0 +1,17 @@
+{
+  "name": "smile-pushup-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "db": "wrangler d1 execute smile-pushup-bot --remote --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "connect": "node connect.mjs",
+    "logs": "wrangler tail",
+    "count": "wrangler d1 execute smile-pushup-bot --remote --command=\"SELECT COUNT(*) AS people FROM people\""
+  },
+  "devDependencies": {
+    "miniflare": "^4.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+name = "smile-pushup-bot"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# Every minute from 9:00am to 9:59pm Singapore time (cron runs in UTC).
+[triggers]
+crons = ["* 1-13 * * *"]
+
+[vars]
+# From the old Apps Script project, under Script Properties.
+STICKER_IDS = '["CAACAgUAAxkBAAMKazXm26VHhLBhb5bHYVe16LFI8tUAArojAAITiKlV0IW-AhiwIVk9BA","CAACAgUAAxkBAAMLazXm3VwN0ARkavasics4VcTdHKMAAsghAALLo7BVlGYaimFEXP09BA"]'
+
+[[d1_databases]]
+binding = "DB"
+database_name = "smile-pushup-bot"
+database_id = "e9fa3000-f8d1-4de1-b366-d5d9269e5c5d"
+
+[observability]
+enabled = true
+
+# BOT_TOKEN and WEBHOOK_SECRET are secrets. "npm run connect" sets them.
+# OWNER_ID (your Telegram chat ID) is one too: npx wrangler secret put OWNER_ID
+# Never write them in this file.
